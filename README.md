@@ -18,15 +18,6 @@
 - Dart
 - Supabase
 
-### 🚀 Run Locally
-
-```bash
-git clone https://github.com/khadizatkubra112/explore-sylhet.git
-cd explore-sylhet
-flutter pub get
-flutter run -d chrome
-```
-
 ### 👩‍💻 Developer
 **Khadiza Tul Kubra**  
 Department of Computer Science & Engineering  
