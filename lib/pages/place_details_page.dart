@@ -52,7 +52,9 @@ class PlaceDetailsPage extends StatelessWidget {
                     children: [
                       Chip(
                         label: Text(getValue('category')),
-                        backgroundColor: AppColors.primary.withOpacity(0.12),
+                        backgroundColor: AppColors.primary.withValues(
+                          alpha: 0.12,
+                        ),
                       ),
                       const SizedBox(width: 10),
                       const Icon(Icons.star, color: Colors.amber),

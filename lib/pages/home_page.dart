@@ -9,6 +9,8 @@ import 'budget_calculator_page.dart';
 import 'favorites_page.dart';
 import 'profile_page.dart';
 import 'reviews_page.dart';
+import 'trip_planner_page.dart';
+import 'my_trips_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -19,14 +21,12 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final supabase = Supabase.instance.client;
-  final searchController = TextEditingController();
 
   String selectedCategory = 'All';
   String searchText = '';
 
   bool isLoading = true;
   String? loadError;
-  String? favoriteError;
 
   final Set<int> favorites = {};
   List<Map<String, dynamic>> places = [];
@@ -94,8 +94,6 @@ class _HomePageState extends State<HomePage> {
         isLoading = false;
         loadError = e.toString();
       });
-
-      debugPrint('PLACES ERROR: $e');
     }
   }
 
@@ -118,14 +116,9 @@ class _HomePageState extends State<HomePage> {
         for (final item in data) {
           favorites.add((item['place_id'] as num).toInt());
         }
-
-        favoriteError = null;
       });
     } catch (e) {
-      if (!mounted) return;
-
-      setState(() => favoriteError = e.toString());
-      debugPrint('FAVORITES ERROR: $e');
+      debugPrint('Favorites error: $e');
     }
   }
 
@@ -151,10 +144,7 @@ class _HomePageState extends State<HomePage> {
 
         if (!mounted) return;
 
-        setState(() {
-          favorites.remove(placeId);
-        });
-
+        setState(() => favorites.remove(placeId));
         showMessage('Removed from favorites.');
       } else {
         await supabase.from('favorites').insert({
@@ -164,14 +154,10 @@ class _HomePageState extends State<HomePage> {
 
         if (!mounted) return;
 
-        setState(() {
-          favorites.add(placeId);
-        });
-
+        setState(() => favorites.add(placeId));
         showMessage('Added to favorites!');
       }
     } catch (e) {
-      debugPrint('FAVORITE ERROR: $e');
       showMessage('Favorite error: $e');
     }
   }
@@ -204,17 +190,13 @@ class _HomePageState extends State<HomePage> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  // OPEN DESTINATION DETAILS
-  void showPlaceDetails(Map<String, dynamic> place) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => PlaceDetailsPage(place: place)),
-    );
-  }
-
   // NAVIGATION
   void openPage(Widget page) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  }
+
+  void showPlaceDetails(Map<String, dynamic> place) {
+    openPage(PlaceDetailsPage(place: place));
   }
 
   // LOGOUT
@@ -226,30 +208,35 @@ class _HomePageState extends State<HomePage> {
     Navigator.popUntil(context, (route) => route.isFirst);
   }
 
-  // QUICK ACTION
+  // QUICK ACTIONS
   Widget buildQuickAction(IconData icon, String title, Color color) {
     return HomeQuickAction(
       icon: icon,
       title: title,
       color: color,
       onTap: () {
-        if (title == 'Budget') {
-          openPage(const BudgetCalculatorPage());
-        } else if (title == 'Favorites') {
-          openPage(const FavoritesPage());
-        } else if (title == 'Reviews') {
-          openPage(const ReviewsPage());
-        } else {
-          showMessage('Map feature coming soon!');
+        switch (title) {
+          case 'Map':
+            showMessage('Map feature coming soon!');
+            break;
+          case 'Budget':
+            openPage(const BudgetCalculatorPage());
+            break;
+          case 'Favorites':
+            openPage(const FavoritesPage());
+            break;
+          case 'Reviews':
+            openPage(const ReviewsPage());
+            break;
+          case 'Trip Planner':
+            openPage(const TripPlannerPage());
+            break;
+          case 'My Trips':
+            openPage(const MyTripsPage());
+            break;
         }
       },
     );
-  }
-
-  @override
-  void dispose() {
-    searchController.dispose();
-    super.dispose();
   }
 
   @override
@@ -332,7 +319,6 @@ class _HomePageState extends State<HomePage> {
 
               // SEARCH
               TextField(
-                controller: searchController,
                 onChanged: (value) {
                   setState(() => searchText = value);
                 },
@@ -349,7 +335,6 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 22),
 
-              // DISCOVER BANNER
               const DiscoverBanner(),
               const SizedBox(height: 25),
 
@@ -359,7 +344,7 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 14),
 
-              // QUICK ACTIONS
+              // QUICK ACTIONS - ROW 1
               Row(
                 children: [
                   buildQuickAction(
@@ -383,6 +368,7 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 10),
 
+              // QUICK ACTIONS - ROW 2
               Row(
                 children: [
                   buildQuickAction(
@@ -390,6 +376,26 @@ class _HomePageState extends State<HomePage> {
                     'Reviews',
                     const Color(0xFFE8DDF3),
                   ),
+                  const SizedBox(width: 10),
+                  buildQuickAction(
+                    Icons.luggage_outlined,
+                    'Trip Planner',
+                    const Color(0xFFF5E5D9),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              // MY TRIPS
+              Row(
+                children: [
+                  buildQuickAction(
+                    Icons.card_travel,
+                    'My Trips',
+                    const Color(0xFFE2EEDC),
+                  ),
+                  const Spacer(),
+                  const Expanded(child: SizedBox()),
                 ],
               ),
               const SizedBox(height: 28),
@@ -442,7 +448,9 @@ class _HomePageState extends State<HomePage> {
                         child: ChoiceChip(
                           label: Text(category),
                           selected: selected,
-                          selectedColor: AppColors.primary.withOpacity(0.2),
+                          selectedColor: AppColors.primary.withValues(
+                            alpha: 0.2,
+                          ),
                           onSelected: (_) {
                             setState(() {
                               selectedCategory = category;
@@ -488,18 +496,7 @@ class _HomePageState extends State<HomePage> {
                   ),
               ],
 
-              if (favoriteError != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    'Favorites error: $favoriteError',
-                    style: const TextStyle(color: Colors.red, fontSize: 11),
-                  ),
-                ),
-
               const SizedBox(height: 25),
-
-              // BOTTOM BANNER
               const JourneyBanner(),
             ],
           ),

@@ -15,6 +15,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
   bool loading = true;
   bool saving = false;
+  bool editing = false;
+  String oldName = '';
 
   @override
   void initState() {
@@ -26,10 +28,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> loadProfile() async {
     try {
       final user = supabase.auth.currentUser;
-
-      if (user == null) {
-        throw Exception('Please login first');
-      }
+      if (user == null) throw Exception('Please login first');
 
       final data = await supabase
           .from('profiles')
@@ -42,25 +41,21 @@ class _ProfilePageState extends State<ProfilePage> {
           user.userMetadata?['full_name']?.toString() ??
           '';
 
+      oldName = nameController.text;
       emailController.text = user.email ?? '';
-
-      if (mounted) setState(() => loading = false);
     } catch (e) {
-      if (mounted) {
-        setState(() => loading = false);
-        showMessage('Error: $e');
-      }
+      showMessage('Error: $e');
     }
+
+    if (mounted) setState(() => loading = false);
   }
 
   // UPDATE Profile
   Future<void> updateProfile() async {
     final user = supabase.auth.currentUser;
-
-    if (user == null) return;
-
     final name = nameController.text.trim();
 
+    if (user == null) return;
     if (name.isEmpty) {
       showMessage('Please enter your name.');
       return;
@@ -77,13 +72,17 @@ class _ProfilePageState extends State<ProfilePage> {
 
       await supabase.auth.updateUser(UserAttributes(data: {'full_name': name}));
 
-      if (!mounted) return;
+      oldName = name;
 
-      setState(() => saving = false);
+      if (!mounted) return;
+      setState(() {
+        saving = false;
+        editing = false;
+      });
+
       showMessage('Profile updated successfully!');
     } catch (e) {
       if (!mounted) return;
-
       setState(() => saving = false);
       showMessage('Update failed: $e');
     }
@@ -121,11 +120,11 @@ class _ProfilePageState extends State<ProfilePage> {
                       color: Colors.deepPurple,
                     ),
                   ),
-
                   const SizedBox(height: 25),
 
                   TextField(
                     controller: nameController,
+                    readOnly: !editing,
                     decoration: const InputDecoration(
                       labelText: 'Full Name',
                       prefixIcon: Icon(Icons.person_outline),
@@ -147,14 +146,41 @@ class _ProfilePageState extends State<ProfilePage> {
 
                   const SizedBox(height: 25),
 
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: saving ? null : updateProfile,
-                      icon: const Icon(Icons.save),
-                      label: Text(saving ? 'Saving...' : 'Save Changes'),
+                  if (!editing)
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          setState(() => editing = true);
+                        },
+                        icon: const Icon(Icons.edit),
+                        label: const Text('Edit Profile'),
+                      ),
+                    )
+                  else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: saving
+                                ? null
+                                : () {
+                                    nameController.text = oldName;
+                                    setState(() => editing = false);
+                                  },
+                            child: const Text('Cancel'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: saving ? null : updateProfile,
+                            icon: const Icon(Icons.save),
+                            label: Text(saving ? 'Saving...' : 'Save Changes'),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
                 ],
               ),
             ),

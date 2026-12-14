@@ -67,7 +67,7 @@ class DestinationCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 12,
               offset: const Offset(0, 5),
             ),
@@ -88,7 +88,7 @@ class DestinationCard extends StatelessWidget {
                       width: double.infinity,
                       height: double.infinity,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
+                      errorBuilder: (_, _, _) => Container(
                         color: place['color'] ?? const Color(0xFFE4D9F5),
                         width: double.infinity,
                         child: Icon(
@@ -178,7 +178,7 @@ class DiscoverBanner extends StatelessWidget {
             Image.asset(
               'assets/images/tanguar.jpg',
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) {
+              errorBuilder: (_, _, _) {
                 return Container(
                   color: const Color(0xFFE4D9F5),
                   child: const Icon(Icons.landscape, size: 65),
@@ -189,7 +189,10 @@ class DiscoverBanner extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Colors.black.withOpacity(0.65), Colors.transparent],
+                  colors: [
+                    Colors.black.withValues(alpha: 0.65),
+                    Colors.transparent,
+                  ],
                   begin: Alignment.bottomLeft,
                   end: Alignment.topRight,
                 ),
@@ -231,7 +234,7 @@ class JourneyBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.12),
+        color: AppColors.primary.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
       ),
       child: const Column(

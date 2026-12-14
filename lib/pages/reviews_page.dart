@@ -167,7 +167,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
                   const SizedBox(height: 15),
 
                   DropdownButtonFormField<int>(
-                    value: selectedPlace,
+                    initialValue: selectedPlace,
                     decoration: const InputDecoration(
                       labelText: 'Select Place',
                       border: OutlineInputBorder(),

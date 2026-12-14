@@ -21,6 +21,17 @@ class _LoginPageState extends State<LoginPage> {
   bool rememberMe = true;
   bool isLoading = false;
 
+  // REGEX EMAIL VALIDATION
+  bool isValidEmail(String email) {
+    return RegExp(r'^[\w.-]+@([\w-]+\.)+[A-Za-z]{2,}$').hasMatch(email);
+  }
+
+  void showMessage(String message, {Color? color}) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: color));
+  }
+
   @override
   void dispose() {
     emailController.dispose();
@@ -34,15 +45,16 @@ class _LoginPageState extends State<LoginPage> {
     String password = passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter email and password')),
-      );
+      showMessage('Please enter email and password');
       return;
     }
 
-    setState(() {
-      isLoading = true;
-    });
+    if (!isValidEmail(email)) {
+      showMessage('Please enter a valid email');
+      return;
+    }
+
+    setState(() => isLoading = true);
 
     try {
       final response = await AuthService.login(
@@ -53,38 +65,19 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
 
       if (response.user != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Login successful!'),
-            backgroundColor: Colors.green,
-          ),
-        );
+        showMessage('Login successful!', color: Colors.green);
 
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const HomePage()),
+          MaterialPageRoute(builder: (_) => const HomePage()),
         );
       }
     } on AuthException catch (error) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message), backgroundColor: Colors.red),
-      );
+      if (mounted) showMessage(error.message, color: Colors.red);
     } catch (error) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Something went wrong. Please try again.'),
-        ),
-      );
+      if (mounted) showMessage('Something went wrong. Please try again.');
     } finally {
-      if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
-      }
+      if (mounted) setState(() => isLoading = false);
     }
   }
 
@@ -93,9 +86,12 @@ class _LoginPageState extends State<LoginPage> {
     String email = emailController.text.trim();
 
     if (email.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your email first')),
-      );
+      showMessage('Please enter your email first');
+      return;
+    }
+
+    if (!isValidEmail(email)) {
+      showMessage('Please enter a valid email');
       return;
     }
 
@@ -103,25 +99,11 @@ class _LoginPageState extends State<LoginPage> {
       await AuthService.resetPassword(email);
 
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Password reset email sent!'),
-          backgroundColor: Colors.green,
-        ),
-      );
+      showMessage('Password reset email sent!', color: Colors.green);
     } on AuthException catch (error) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      if (mounted) showMessage(error.message);
     } catch (error) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to send reset email.')),
-      );
+      if (mounted) showMessage('Unable to send reset email.');
     }
   }
 
@@ -246,19 +228,13 @@ class _LoginPageState extends State<LoginPage> {
                       value: rememberMe,
                       activeColor: AppColors.primary,
                       onChanged: (value) {
-                        setState(() {
-                          rememberMe = value ?? false;
-                        });
+                        setState(() => rememberMe = value ?? false);
                       },
                     ),
                   ),
-
                   const SizedBox(width: 7),
-
                   const Text('Remember me', style: TextStyle(fontSize: 12)),
-
                   const Spacer(),
-
                   TextButton(
                     onPressed: resetPassword,
                     child: const Text(
@@ -332,7 +308,6 @@ class _LoginPageState extends State<LoginPage> {
                       "Don't have an account? ",
                       style: TextStyle(fontSize: 13),
                     ),
-
                     GestureDetector(
                       onTap: () {
                         Navigator.push(
@@ -431,9 +406,7 @@ class _LoginPageState extends State<LoginPage> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-
               SizedBox(height: 12),
-
               Text(
                 'Discover the\nBeauty of Sylhet',
                 style: TextStyle(
@@ -443,9 +416,7 @@ class _LoginPageState extends State<LoginPage> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-
               SizedBox(height: 12),
-
               Text(
                 'From peaceful tea gardens to breathtaking rivers, your next adventure starts here.',
                 style: TextStyle(

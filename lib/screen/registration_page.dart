@@ -135,8 +135,8 @@ class _RegistrationPageState extends State<RegistrationPage> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.black.withOpacity(0.15),
-                Colors.black.withOpacity(0.75),
+                Colors.black.withValues(alpha: 0.15),
+                Colors.black.withValues(alpha: 0.75),
               ],
             ),
           ),
@@ -221,7 +221,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
           borderRadius: BorderRadius.circular(25),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.07),
+              color: Colors.black.withValues(alpha: 0.07),
               blurRadius: 25,
               offset: const Offset(0, 8),
             ),
@@ -351,7 +351,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
 
               const SizedBox(height: 12),
 
-              if (passwordController.text.isNotEmpty) ...[
+              if (passwordController.text.isNotEmpty)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -368,20 +368,6 @@ class _RegistrationPageState extends State<RegistrationPage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                LinearProgressIndicator(
-                  value: passwordStrength / 5,
-                  minHeight: 7,
-                  backgroundColor: AppColors.sage,
-                  valueColor: AlwaysStoppedAnimation<Color>(strengthColor),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Use 8+ characters, uppercase, lowercase, number and symbol.',
-                  style: TextStyle(fontSize: 12, color: AppColors.hint),
-                ),
-              ],
 
               const SizedBox(height: 18),
               const Text(
