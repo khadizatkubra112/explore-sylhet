@@ -1,17 +1,35 @@
-# explore_sylhet
+# 🌿 Explore Sylhet
 
-A new Flutter project.
+**Explore Sylhet** is a Flutter-based travel application that helps users discover the beautiful tourist destinations of Sylhet, Bangladesh.
 
-## Getting Started
+### ✨ Features
+- User Login & Registration
+- Explore Tourist Destinations
+- Destination Details
+- Search & Categories
+- Travel Budget Calculator
+- Trip Planner & My Trips
+- Favorites
+- Reviews & Ratings
+- User Profile
 
-This project is a starting point for a Flutter application.
+### 🛠️ Built With
+- Flutter
+- Dart
+- Supabase
 
-A few resources to get you started if this is your first Flutter project:
+### 🚀 Run Locally
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+git clone https://github.com/khadizatkubra112/explore-sylhet.git
+cd explore-sylhet
+flutter pub get
+flutter run -d chrome
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### 👩‍💻 Developer
+**Khadiza Tul Kubra**  
+Department of Computer Science & Engineering  
+Leading University
+
+*Discover Sylhet, one destination at a time! 💚*
